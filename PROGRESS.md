@@ -21,11 +21,12 @@
 - [x] **Fase 3 — Testing Automatizado (QA)**
   - [x] Backend (Vitest + Supertest contra PostgreSQL real `incidencias_test`): **3 archivos / 33 tests aprobados** (`auth.test.ts`, `rbac.test.ts`, `incidencias.test.ts`).
   - [x] Frontend (`flutter analyze` con 0 issues + **14 tests unitarios y de widgets aprobados** + **1 test E2E real** contra la API Dockerizada recorriendo `USUARIO → SUPERVISOR → TECNICO → SUPERVISOR`).
-- [ ] **Fase 4 — DevOps (Docker Compose & Railway)**
+- [x] **Fase 4 — DevOps (Docker Compose & Railway)**
   - [x] `backend/Dockerfile` multi-stage, `backend/railway.json` y `docker-compose.yml` verificados en vivo (`incidencias-db` healthy + `incidencias-api` healthy en `:3000`).
-  - [ ] Despliegue público HTTPS en Railway (requiere `railway login`) + actualización de URL por defecto en Flutter, `README.md` y colección Postman.
-- [ ] **Fase 5 — Entrega**
-  - [x] Compilación verificada de APK release (`mobile/build/app/outputs/flutter-apk/app-release.apk`, 48.0 MB; se recompilará con la URL HTTPS final de Railway en cuanto se despliegue).
+  - [x] Despliegue público HTTPS operativo en Railway (`https://api-production-4da70be6.up.railway.app`) con PostgreSQL gestionado, migraciones y seeders automáticos verificados en `/api/v1/health` y `/api/v1/incidencias/estadisticas`.
+  - [x] Aplicación Flutter (`mobile/lib/core/config/app_config.dart`), colección Postman y `README.md` conectados por defecto a `https://api-production-4da70be6.up.railway.app/api/v1`.
+- [x] **Fase 5 — Entrega**
+  - [x] APK release compilado apuntando a Railway HTTPS (`mobile/build/app/outputs/flutter-apk/app-release.apk`).
   - [x] Colección Postman completa (`postman/incidencias-api.postman_collection.json`).
-  - [x] `README.md` profesional y guía de defensa técnica (`docs/DEFENSA_TECNICA.md`) listos.
-  - [ ] Publicación en GitHub (`gh` autenticado como `Mijangos-Max`, pendiente confirmación de visibilidad pública/privada y nombre del repo) y despliegue en Railway (pendiente `railway login`).
+  - [x] `README.md` profesional y guía de defensa técnica (`docs/DEFENSA_TECNICA.md`).
+  - [x] Repositorio público publicado en GitHub (`https://github.com/Mijangos-Max/sistema-gestion-incidencias-tecnicas`) con Release `v1.0.0` y APK adjunto.

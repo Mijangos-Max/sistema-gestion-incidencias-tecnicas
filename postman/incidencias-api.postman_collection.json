@@ -8,12 +8,17 @@
   "variable": [
     {
       "key": "baseUrl",
-      "value": "http://localhost:3000/api/v1",
+      "value": "https://api-production-4da70be6.up.railway.app/api/v1",
       "type": "string"
     },
     {
       "key": "railwayUrl",
-      "value": "https://PENDIENTE-DESPLIEGUE.up.railway.app/api/v1",
+      "value": "https://api-production-4da70be6.up.railway.app/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "localUrl",
+      "value": "http://localhost:3000/api/v1",
       "type": "string"
     },
     {

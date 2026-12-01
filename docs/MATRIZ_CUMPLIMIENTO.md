@@ -29,7 +29,7 @@ Fuente oficial: `prueba-tecnica-fullstack-movil.pdf` — *Evaluación Técnica |
 | ST-05 | PostgreSQL relacional con integridad referencial, claves foráneas y migraciones | PostgreSQL 16, FKs `ON DELETE RESTRICT ON UPDATE CASCADE`, migración `20261201180436_init` | `backend/prisma/schema.prisma`, `backend/prisma/migrations/` | Cumplido |
 | ST-06 | ORM (`Prisma`, `Sequelize` o `TypeORM`) con seeders iniciales y roles precargados | Prisma ORM 6.19 + `prisma/seed.ts` idempotente con 3 roles y 5 incidencias trazadas | `backend/prisma/seed.ts` | Cumplido |
 | ST-07 | Docker y Docker Compose (`docker-compose up --build` levanta DB y API local) | `docker-compose.yml` + `backend/Dockerfile` multi-stage verificados (`healthy`) | `docker-compose.yml`, `backend/Dockerfile` | Cumplido |
-| ST-08 | Railway con API en vivo y PostgreSQL gestionado bajo HTTPS | `backend/railway.json` listo; requiere `railway login` para publicar el entorno cloud | `backend/railway.json`, `README.md` | Pendiente autorización Railway |
+| ST-08 | Railway con API en vivo y PostgreSQL gestionado bajo HTTPS | `https://api-production-4da70be6.up.railway.app` + PostgreSQL gestionado + migraciones/seeders automáticos | `backend/railway.json`, `/api/v1/health` (`200 OK`) | Cumplido |
 
 ### 2.2 Requerimientos Funcionales, RBAC y Modelo de Datos (PDF §3)
 
@@ -56,8 +56,8 @@ Fuente oficial: `prueba-tecnica-fullstack-movil.pdf` — *Evaluación Técnica |
 | QA-03 | Backend adicional: aislamiento de datos, máquina de estados, soft-delete y bitácora | `backend/tests/incidencias.test.ts` (13/13 aprobados en PostgreSQL real) | Cumplido |
 | QA-04 | Frontend: test unitario Riverpod (`Cargando → Éxito / Error`) | `mobile/test/features/auth/auth_controller_test.dart`, `incidencias_list_notifier_test.dart` | Cumplido |
 | QA-05 | Frontend: test de Widget para guard reactivo de rutas y validación de formularios | `mobile/test/core/router/app_router_guard_test.dart` + `live_api_e2e_test.dart` (E2E real) | Cumplido |
-| EN-01 | Repositorio Git estructurado sin secretos expuestos | `.git`, `.gitignore` (commits atómicos por fase; pendiente push autorizado a GitHub) | Cumplido en local |
-| EN-02 | URL pública HTTPS en Railway con `/api/v1/health` operativo | `backend/railway.json` + `health.routes.ts` (pendiente `railway login`) | Pendiente autorización Railway |
+| EN-01 | Repositorio Git estructurado sin secretos expuestos | https://github.com/Mijangos-Max/sistema-gestion-incidencias-tecnicas | Cumplido |
+| EN-02 | URL pública HTTPS en Railway con `/api/v1/health` operativo | https://api-production-4da70be6.up.railway.app/api/v1/health (`{"status":"ok","database":"up"}`) | Cumplido |
 | EN-03 | Código fuente Flutter compilable + APK generado | `mobile/` + `mobile/build/app/outputs/flutter-apk/app-release.apk` (48.0 MB) | Cumplido |
 | EN-04 | Colección Postman JSON exportada con todos los endpoints mapeados | `postman/incidencias-api.postman_collection.json` | Cumplido |
 | EN-05 | `README.md` profesional (con/sin Docker, credenciales seeders, URL Railway) y guía de entrevista | `README.md`, `docs/DEFENSA_TECNICA.md` | Cumplido |

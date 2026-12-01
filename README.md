@@ -8,8 +8,10 @@ Solución **Full Stack Móvil (End-to-End)** desarrollada con **Flutter 3 (Mater
 
 | Recurso | Ubicación / URL |
 |---|---|
-| **API Pública en Railway (HTTPS)** | `PENDIENTE_AUTORIZACION_RAILWAY` |
-| **Health Check Público** | `PENDIENTE_AUTORIZACION_RAILWAY/api/v1/health` |
+| **Repositorio en GitHub** | https://github.com/Mijangos-Max/sistema-gestion-incidencias-tecnicas |
+| **API Pública en Railway (HTTPS)** | https://api-production-4da70be6.up.railway.app/api/v1 |
+| **Health Check Público** | https://api-production-4da70be6.up.railway.app/api/v1/health |
+| **APK Android Release (`v1.0.0`)** | https://github.com/Mijangos-Max/sistema-gestion-incidencias-tecnicas/releases/tag/v1.0.0 (`mobile/build/app/outputs/flutter-apk/app-release.apk`) |
 | **Colección Postman (v2.1)** | [`postman/incidencias-api.postman_collection.json`](./postman/incidencias-api.postman_collection.json) |
 | **Contrato REST detallado** | [`docs/API.md`](./docs/API.md) |
 | **Arquitectura y Modelo Relacional** | [`docs/ARQUITECTURA.md`](./docs/ARQUITECTURA.md) |
@@ -154,21 +156,22 @@ docker-compose down
 cd mobile
 flutter pub get
 
+# Por defecto conecta directamente a producción en Railway (HTTPS):
+# https://api-production-4da70be6.up.railway.app/api/v1
+flutter run
+
 # Conectada a la API local en emulador Android (10.0.2.2 apunta al localhost del host):
 flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3000/api/v1
 
 # Conectada a la API local en iOS Simulator / escritorio:
 flutter run --dart-define=API_BASE_URL=http://localhost:3000/api/v1
-
-# Conectada a Railway (URL por defecto en producción o explícita):
-flutter run --dart-define=API_BASE_URL=https://<tu-servicio>.up.railway.app/api/v1
 ```
 
 ### Compilar APK Release
 
 ```bash
 cd mobile
-flutter build apk --release --dart-define=API_BASE_URL=https://<tu-servicio>.up.railway.app/api/v1
+flutter build apk --release --dart-define=API_BASE_URL=https://api-production-4da70be6.up.railway.app/api/v1
 ```
 
 El artefacto instalable se genera en `mobile/build/app/outputs/flutter-apk/app-release.apk`.
