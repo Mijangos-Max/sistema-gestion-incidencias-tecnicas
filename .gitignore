@@ -1,0 +1,47 @@
+# Dependencias y builds
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Secretos y entornos locales
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+key.properties
+
+# Logs / SO / IDE
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Flutter / Dart
+mobile/.dart_tool/
+mobile/build/
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
+mobile/.packages
+mobile/.pub-cache/
+mobile/.pub/
+mobile/android/.gradle/
+mobile/android/local.properties
+mobile/android/app/debug
+mobile/android/app/profile
+mobile/android/app/release
+mobile/ios/Pods/
+mobile/ios/Flutter/Generated.xcconfig
+mobile/ios/Flutter/flutter_export_environment.sh
+
+# Artefactos de entrega (el APK se publica como release, no en el repo)
+*.apk
+*.aab
+
+# Documento confidencial del enunciado (permanece en disco local)
+prueba-tecnica-fullstack-movil.pdf
+
