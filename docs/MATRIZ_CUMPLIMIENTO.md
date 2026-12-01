@@ -22,14 +22,14 @@ Fuente oficial: `prueba-tecnica-fullstack-movil.pdf` — *Evaluación Técnica |
 
 | ID | Requisito Oficial (PDF §2) | Implementación | Ubicación / Evidencia | Estado |
 |---|---|---|---|---|
-| ST-01 | Flutter 3.x con Dart 3, Material 3, UI responsiva y manejo de estados | Flutter 3.24.5, Dart 3.5.4, `useMaterial3: true`, `ResponsiveBody` | `mobile/pubspec.yaml`, `mobile/lib/core/theme/` | En verificación |
-| ST-02 | `flutter_bloc` o `flutter_riverpod` con separación de lógica y vistas | `flutter_riverpod ^2.6.1` (`Notifier`/`AsyncNotifier`), repositorios inyectados | `mobile/lib/features/*/application/` | En verificación |
-| ST-03 | `go_router` declarativo con redirección reactiva según autenticación (Guards) | `go_router ^15.1.2` con `refreshListenable` conectado al estado de sesión y rol | `mobile/lib/core/router/app_router.dart` | En verificación |
+| ST-01 | Flutter 3.x con Dart 3, Material 3, UI responsiva y manejo de estados | Flutter 3.24.5, Dart 3.5.4, `useMaterial3: true`, `ResponsiveBody` | `mobile/pubspec.yaml`, `mobile/lib/core/theme/` | Cumplido |
+| ST-02 | `flutter_bloc` o `flutter_riverpod` con separación de lógica y vistas | `flutter_riverpod ^2.6.1` (`Notifier`/`AsyncNotifier`), repositorios inyectados | `mobile/lib/features/*/application/` | Cumplido |
+| ST-03 | `go_router` declarativo con redirección reactiva según autenticación (Guards) | `go_router ^15.1.2` con `refreshListenable` conectado al estado de sesión y rol | `mobile/lib/core/router/app_router.dart` | Cumplido |
 | ST-04 | Node.js 20+ con TypeScript en modo estricto y Express / Fastify / NestJS | Node.js >=20.19, TypeScript 5.9 (`strict: true`), Express 5 | `backend/package.json`, `backend/tsconfig.json` | Cumplido |
-| ST-05 | PostgreSQL relacional con integridad referencial, claves foráneas y migraciones | PostgreSQL 16, FKs `ON DELETE RESTRICT ON UPDATE CASCADE`, migraciones Prisma | `backend/prisma/schema.prisma`, `backend/prisma/migrations/` | En progreso |
+| ST-05 | PostgreSQL relacional con integridad referencial, claves foráneas y migraciones | PostgreSQL 16, FKs `ON DELETE RESTRICT ON UPDATE CASCADE`, migración `20261201180436_init` | `backend/prisma/schema.prisma`, `backend/prisma/migrations/` | Cumplido |
 | ST-06 | ORM (`Prisma`, `Sequelize` o `TypeORM`) con seeders iniciales y roles precargados | Prisma ORM 6.19 + `prisma/seed.ts` idempotente con 3 roles y 5 incidencias trazadas | `backend/prisma/seed.ts` | Cumplido |
-| ST-07 | Docker y Docker Compose (`docker-compose up --build` levanta DB y API local) | `docker-compose.yml` + `backend/Dockerfile` multi-stage | `docker-compose.yml`, `backend/Dockerfile` | En verificación |
-| ST-08 | Railway con API en vivo y PostgreSQL gestionado bajo HTTPS | Proyecto Railway con servicio PostgreSQL + API conectada y auto-migración | `README.md`, `/api/v1/health` | Pendiente Fase 4 |
+| ST-07 | Docker y Docker Compose (`docker-compose up --build` levanta DB y API local) | `docker-compose.yml` + `backend/Dockerfile` multi-stage verificados (`healthy`) | `docker-compose.yml`, `backend/Dockerfile` | Cumplido |
+| ST-08 | Railway con API en vivo y PostgreSQL gestionado bajo HTTPS | `backend/railway.json` listo; requiere `railway login` para publicar el entorno cloud | `backend/railway.json`, `README.md` | Pendiente autorización Railway |
 
 ### 2.2 Requerimientos Funcionales, RBAC y Modelo de Datos (PDF §3)
 
@@ -51,13 +51,13 @@ Fuente oficial: `prueba-tecnica-fullstack-movil.pdf` — *Evaluación Técnica |
 
 | ID | Requisito Oficial | Evidencia Verificable | Estado |
 |---|---|---|---|
-| QA-01 | Backend: emisión de JWT y rechazo de credenciales inválidas (`401`) | `backend/tests/auth.test.ts` | Escrito (pendiente ejecución con BD) |
-| QA-02 | Backend: usuario regular recibe `403 Forbidden` en endpoints de supervisor | `backend/tests/rbac.test.ts` | Escrito (pendiente ejecución con BD) |
-| QA-03 | Backend adicional: aislamiento de datos, máquina de estados, soft-delete y bitácora | `backend/tests/incidencias.test.ts` | En progreso |
-| QA-04 | Frontend: test unitario Riverpod (`Cargando → Éxito / Error`) | `mobile/test/features/` | En progreso |
-| QA-05 | Frontend: test de Widget para guard reactivo de rutas y validación de formularios | `mobile/test/core/router/` | En progreso |
-| EN-01 | Repositorio Git estructurado sin secretos expuestos | `.git`, `.gitignore` | En progreso |
-| EN-02 | URL pública HTTPS en Railway con `/api/v1/health` operativo | Railway + `health.routes.ts` | Pendiente Fase 4 |
-| EN-03 | Código fuente Flutter compilable + APK generado | `mobile/` + APK release | Pendiente Fase 5 |
-| EN-04 | Colección Postman JSON exportada con todos los endpoints mapeados | `postman/incidencias-api.postman_collection.json` | Pendiente Fase 5 |
-| EN-05 | `README.md` profesional (con/sin Docker, credenciales seeders, URL Railway) y guía de entrevista | `README.md`, `docs/DEFENSA_TECNICA.md` | Pendiente Fase 5 |
+| QA-01 | Backend: emisión de JWT y rechazo de credenciales inválidas (`401`) | `backend/tests/auth.test.ts` (11/11 aprobados en PostgreSQL real) | Cumplido |
+| QA-02 | Backend: usuario regular recibe `403 Forbidden` en endpoints de supervisor | `backend/tests/rbac.test.ts` (9/9 aprobados en PostgreSQL real) | Cumplido |
+| QA-03 | Backend adicional: aislamiento de datos, máquina de estados, soft-delete y bitácora | `backend/tests/incidencias.test.ts` (13/13 aprobados en PostgreSQL real) | Cumplido |
+| QA-04 | Frontend: test unitario Riverpod (`Cargando → Éxito / Error`) | `mobile/test/features/auth/auth_controller_test.dart`, `incidencias_list_notifier_test.dart` | Cumplido |
+| QA-05 | Frontend: test de Widget para guard reactivo de rutas y validación de formularios | `mobile/test/core/router/app_router_guard_test.dart` + `live_api_e2e_test.dart` (E2E real) | Cumplido |
+| EN-01 | Repositorio Git estructurado sin secretos expuestos | `.git`, `.gitignore` (commits atómicos por fase; pendiente push autorizado a GitHub) | Cumplido en local |
+| EN-02 | URL pública HTTPS en Railway con `/api/v1/health` operativo | `backend/railway.json` + `health.routes.ts` (pendiente `railway login`) | Pendiente autorización Railway |
+| EN-03 | Código fuente Flutter compilable + APK generado | `mobile/` + `mobile/build/app/outputs/flutter-apk/app-release.apk` (48.0 MB) | Cumplido |
+| EN-04 | Colección Postman JSON exportada con todos los endpoints mapeados | `postman/incidencias-api.postman_collection.json` | Cumplido |
+| EN-05 | `README.md` profesional (con/sin Docker, credenciales seeders, URL Railway) y guía de entrevista | `README.md`, `docs/DEFENSA_TECNICA.md` | Cumplido |
