@@ -1,0 +1,48 @@
+# Orquestación local: PostgreSQL + API con un único comando
+#   docker-compose up --build
+# La API aplica migraciones y seeders automáticamente al arrancar.
+name: incidencias
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: incidencias-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-incidencias}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-incidencias}
+      POSTGRES_DB: ${POSTGRES_DB:-incidencias}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Crea la base de datos de pruebas (incidencias_test) en el primer arranque
+      - ./backend/docker/init-test-db.sql:/docker-entrypoint-initdb.d/01-init-test-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: ./backend
+    container_name: incidencias-api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-incidencias}:${POSTGRES_PASSWORD:-incidencias}@db:5432/${POSTGRES_DB:-incidencias}?schema=public
+      # Solo para desarrollo local. En Railway se define como variable secreta del servicio.
+      JWT_SECRET: ${JWT_SECRET:-solo-desarrollo-local-cambiar-en-produccion-0123456789}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-8h}
+      CORS_ORIGIN: ${CORS_ORIGIN:-*}
+      SEED_PASSWORD: ${SEED_PASSWORD:-Password123!}
+    ports:
+      - "${API_PORT:-3000}:3000"
+
+volumes:
+  pgdata:

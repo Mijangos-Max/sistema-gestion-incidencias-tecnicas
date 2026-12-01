@@ -1,0 +1,570 @@
+{
+  "info": {
+    "_postman_id": "9f8c7b6a-5d4e-4c3b-8a2f-1e0d9c8b7a6f",
+    "name": "Sistema de Gestión de Incidencias Técnicas — API v1",
+    "description": "Colección completa de endpoints REST (/api/v1) para evaluar los flujos de Autenticación JWT, RBAC (USUARIO, TECNICO, SUPERVISOR), aislamiento de datos, máquina de estados, borrado lógico y bitácora de auditoría.\n\nInstrucciones rápidas:\n1. Ejecuta los 3 logins de la carpeta '02 - Autenticación' para poblar automáticamente `tokenUsuario`, `tokenTecnico` y `tokenSupervisor`.\n2. Cambia la variable de colección `baseUrl` entre el entorno local (`http://localhost:3000/api/v1`) y producción en Railway (`{{railwayUrl}}`).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "railwayUrl",
+      "value": "https://PENDIENTE-DESPLIEGUE.up.railway.app/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "tokenUsuario",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tokenTecnico",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tokenSupervisor",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "incidenciaId",
+      "value": "00000000-0000-4000-8000-000000000001",
+      "type": "string"
+    },
+    {
+      "key": "tecnicoId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Health Check",
+      "item": [
+        {
+          "name": "Verificar estado de API y PostgreSQL",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200 OK con base de datos activa', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.status).to.eql('ok');",
+                  "  pm.expect(json.database).to.eql('up');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Autenticación",
+      "item": [
+        {
+          "name": "Login — USUARIO (usuario1@incidencias.dev)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Emite JWT para USUARIO', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.data.usuario.rol).to.eql('USUARIO');",
+                  "  pm.collectionVariables.set('tokenUsuario', json.data.token);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"usuario1@incidencias.dev\",\n  \"password\": \"Password123!\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Login — TECNICO (tecnico1@incidencias.dev)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Emite JWT para TECNICO', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.data.usuario.rol).to.eql('TECNICO');",
+                  "  pm.collectionVariables.set('tokenTecnico', json.data.token);",
+                  "  pm.collectionVariables.set('tecnicoId', json.data.usuario.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"tecnico1@incidencias.dev\",\n  \"password\": \"Password123!\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Login — SUPERVISOR (supervisor@incidencias.dev)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Emite JWT para SUPERVISOR', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.data.usuario.rol).to.eql('SUPERVISOR');",
+                  "  pm.collectionVariables.set('tokenSupervisor', json.data.token);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"supervisor@incidencias.dev\",\n  \"password\": \"Password123!\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Login inválido (401 Unauthorized)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Rechaza credenciales inválidas con 401', function () {",
+                  "  pm.response.to.have.status(401);",
+                  "  pm.expect(pm.response.json().error.code).to.eql('UNAUTHORIZED');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"usuario1@incidencias.dev\",\n  \"password\": \"ClaveIncorrecta\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Perfil de sesión actual (/auth/me)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{tokenUsuario}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "me"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Perfil USUARIO",
+      "item": [
+        {
+          "name": "Crear nueva incidencia",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Crea incidencia en estado ABIERTA (201)', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "  const json = pm.response.json();",
+                  "  pm.collectionVariables.set('incidenciaId', json.data.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{tokenUsuario}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"No carga el lector de código de barras\",\n  \"descripcion\": \"El lector inalámbrico de almacén dejó de emparejar por Bluetooth tras el cambio de turno.\",\n  \"prioridad\": \"ALTA\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/incidencias",
+              "host": ["{{baseUrl}}"],
+              "path": ["incidencias"]
+            }
+          }
+        },
+        {
+          "name": "Listar mis incidencias",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{tokenUsuario}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/incidencias?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["incidencias"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" },
+                { "key": "estado", "value": "ABIERTA", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Consultar detalle de incidencia",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{tokenUsuario}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/incidencias/{{incidenciaId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["incidencias", "{{incidenciaId}}"]
+            }
+          }
+        },
+        {
+          "name": "Agregar nota / comentario",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{tokenUsuario}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"comentario\": \"Adjunto número de serie del equipo: SN-98421-MX.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/incidencias/{{incidenciaId}}/comentarios",
+              "host": ["{{baseUrl}}"],
+              "path": ["incidencias", "{{incidenciaId}}", "comentarios"]
+            }
+          }
+        },
+        {
+          "name": "Consultar bitácora de auditoría (/logs)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{tokenUsuario}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/incidencias/{{incidenciaId}}/logs",
+              "host": ["{{baseUrl}}"],
+              "path": ["incidencias", "{{incidenciaId}}", "logs"]
+            }
+          }
+        },
+        {
+          "name": "Control RBAC — USUARIO intenta endpoint de SUPERVISOR (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 403 Forbidden ante rol USUARIO', function () {",
+                  "  pm.response.to.have.status(403);",
+                  "  pm.expect(pm.response.json().error.code).to.eql('FORBIDDEN');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{tokenUsuario}}", "type": "string" }]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/incidencias/{{incidenciaId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["incidencias", "{{incidenciaId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Perfil SUPERVISOR (Tablero Global y Asignación)",
+      "item": [
+        {
+          "name": "Estadísticas del tablero global",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{tokenSupervisor}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/incidencias/estadisticas",
+              "host": ["{{baseUrl}}"],
+              "path": ["incidencias", "estadisticas"]
+            }
+          }
+        },
+        {
+          "name": "Listar tablero global (filtro sin asignar)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{tokenSupervisor}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/incidencias?sinAsignar=true&page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["incidencias"],
+              "query": [
+                { "key": "sinAsignar", "value": "true" },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Listar técnicos disponibles con carga activa",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Lista técnicos activos', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const list = pm.response.json().data;",
+                  "  if (list.length > 0) pm.collectionVariables.set('tecnicoId', list[0].id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{tokenSupervisor}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios/tecnicos",
+              "host": ["{{baseUrl}}"],
+              "path": ["usuarios", "tecnicos"]
+            }
+          }
+        },
+        {
+          "name": "Asignar o transferir técnico responsable",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{tokenSupervisor}}", "type": "string" }]
+            },
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tecnicoId\": \"{{tecnicoId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/incidencias/{{incidenciaId}}/asignacion",
+              "host": ["{{baseUrl}}"],
+              "path": ["incidencias", "{{incidenciaId}}", "asignacion"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Perfil TECNICO (Atención, Diagnóstico y Cierre)",
+      "item": [
+        {
+          "name": "Listar incidencias asignadas",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{tokenTecnico}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/incidencias?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["incidencias"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Actualizar estado a EN_PROCESO",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{tokenTecnico}}", "type": "string" }]
+            },
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"EN_PROCESO\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/incidencias/{{incidenciaId}}/estado",
+              "host": ["{{baseUrl}}"],
+              "path": ["incidencias", "{{incidenciaId}}", "estado"]
+            }
+          }
+        },
+        {
+          "name": "Registrar diagnóstico técnico",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{tokenTecnico}}", "type": "string" }]
+            },
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"diagnostico\": \"Base receptora USB desconectada y firmware desactualizado; se reconectó y volvió a emparejar.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/incidencias/{{incidenciaId}}/diagnostico",
+              "host": ["{{baseUrl}}"],
+              "path": ["incidencias", "{{incidenciaId}}", "diagnostico"]
+            }
+          }
+        },
+        {
+          "name": "Actualizar estado a RESUELTA",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{tokenTecnico}}", "type": "string" }]
+            },
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"RESUELTA\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/incidencias/{{incidenciaId}}/estado",
+              "host": ["{{baseUrl}}"],
+              "path": ["incidencias", "{{incidenciaId}}", "estado"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - Borrado Lógico (SUPERVISOR)",
+      "item": [
+        {
+          "name": "Borrado lógico de incidencia (deleted_at)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{tokenSupervisor}}", "type": "string" }]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/incidencias/{{incidenciaId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["incidencias", "{{incidenciaId}}"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

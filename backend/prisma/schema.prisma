@@ -1,0 +1,113 @@
+// Esquema de datos del Sistema de Gestión de Incidencias Técnicas.
+// Tablas físicas en snake_case (usuarios, incidencias, incidencia_logs);
+// modelos Prisma en PascalCase/camelCase para el código TypeScript.
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Rol {
+  USUARIO
+  TECNICO
+  SUPERVISOR
+
+  @@map("rol")
+}
+
+enum Prioridad {
+  BAJA
+  MEDIA
+  ALTA
+  CRITICA
+
+  @@map("prioridad")
+}
+
+enum EstadoIncidencia {
+  ABIERTA
+  EN_PROCESO
+  RESUELTA
+
+  @@map("estado_incidencia")
+}
+
+enum AccionLog {
+  CREACION
+  COMENTARIO
+  ASIGNACION
+  TRANSFERENCIA
+  CAMBIO_ESTADO
+  DIAGNOSTICO
+  ELIMINACION
+
+  @@map("accion_log")
+}
+
+model Usuario {
+  id           String    @id @default(uuid()) @db.Uuid
+  nombre       String    @db.VarChar(120)
+  email        String    @unique @db.VarChar(160)
+  passwordHash String    @map("password_hash") @db.VarChar(100)
+  rol          Rol
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+  /// NULL = registro activo
+  deletedAt    DateTime? @map("deleted_at")
+
+  incidenciasCreadas  Incidencia[]    @relation("IncidenciaCreador")
+  incidenciasAsignadas Incidencia[]   @relation("IncidenciaTecnico")
+  logs                IncidenciaLog[]
+
+  @@index([rol])
+  @@map("usuarios")
+}
+
+model Incidencia {
+  id                String           @id @default(uuid()) @db.Uuid
+  titulo            String           @db.VarChar(120)
+  descripcion       String           @db.Text
+  prioridad         Prioridad        @default(MEDIA)
+  estado            EstadoIncidencia @default(ABIERTA)
+  diagnostico       String?          @db.Text
+  creadoPorId       String           @map("creado_por_id") @db.Uuid
+  tecnicoAsignadoId String?          @map("tecnico_asignado_id") @db.Uuid
+  createdAt         DateTime         @default(now()) @map("created_at")
+  updatedAt         DateTime         @updatedAt @map("updated_at")
+  /// NULL = registro activo (borrado lógico)
+  deletedAt         DateTime?        @map("deleted_at")
+
+  creadoPor       Usuario         @relation("IncidenciaCreador", fields: [creadoPorId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  tecnicoAsignado Usuario?        @relation("IncidenciaTecnico", fields: [tecnicoAsignadoId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  logs            IncidenciaLog[]
+
+  @@index([creadoPorId])
+  @@index([tecnicoAsignadoId])
+  @@index([estado])
+  @@index([deletedAt])
+  @@map("incidencias")
+}
+
+/// Bitácora de auditoría: cada operación relevante y cada comentario queda registrado.
+model IncidenciaLog {
+  id             String            @id @default(uuid()) @db.Uuid
+  incidenciaId   String            @map("incidencia_id") @db.Uuid
+  usuarioId      String            @map("usuario_id") @db.Uuid
+  accion         AccionLog
+  descripcion    String            @db.Text
+  estadoAnterior EstadoIncidencia? @map("estado_anterior")
+  estadoNuevo    EstadoIncidencia? @map("estado_nuevo")
+  createdAt      DateTime          @default(now()) @map("created_at")
+
+  incidencia Incidencia @relation(fields: [incidenciaId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  usuario    Usuario    @relation(fields: [usuarioId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([incidenciaId, createdAt])
+  @@index([usuarioId])
+  @@map("incidencia_logs")
+}

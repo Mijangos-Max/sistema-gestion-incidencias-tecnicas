@@ -1,0 +1,8 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "sourceMap": false
+  },
+  "include": ["src", "prisma/seed.ts"],
+  "exclude": ["tests", "node_modules", "dist"]
+}
