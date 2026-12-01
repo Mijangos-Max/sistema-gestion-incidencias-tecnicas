@@ -4,6 +4,10 @@ coverage
 .env
 .env.*
 !.env.example
+.railway
+*.pem
+*.key
+*credentials*.json
 tests
 *.log
 .vscode

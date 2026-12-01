@@ -4,13 +4,26 @@ dist/
 coverage/
 *.tsbuildinfo
 
-# Secretos y entornos locales
+# Secretos, credenciales, Railway y entornos locales (nunca versionar)
 .env
 .env.*
+**/.env
+**/.env.*
 !.env.example
+!**/.env.example
+.railway/
+.railway*
 *.keystore
 *.jks
 key.properties
+*.pem
+*.key
+*.p12
+*.pfx
+*.cer
+*.crt
+*credentials*.json
+secrets.*
 
 # Logs / SO / IDE
 *.log
@@ -42,6 +55,7 @@ mobile/ios/Flutter/flutter_export_environment.sh
 *.apk
 *.aab
 
-# Documento confidencial del enunciado (permanece en disco local)
+# Documentos confidenciales del enunciado (permanecen solo en disco local)
 prueba-tecnica-fullstack-movil.pdf
+*.pdf
 
