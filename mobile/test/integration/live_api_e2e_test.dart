@@ -31,7 +31,22 @@ class _InMemoryTokenStorage implements TokenStorage {
 
 void main() {
   const runLiveE2e = bool.fromEnvironment('RUN_LIVE_E2E');
-  const password = 'Password123!';
+  const defaultPassword = String.fromEnvironment(
+    'E2E_PASSWORD',
+    defaultValue: 'LocalDev_Incidencias_2026!',
+  );
+  const passwordSupervisor = String.fromEnvironment(
+    'E2E_PASSWORD_SUPERVISOR',
+    defaultValue: defaultPassword,
+  );
+  const passwordTecnico = String.fromEnvironment(
+    'E2E_PASSWORD_TECNICO',
+    defaultValue: defaultPassword,
+  );
+  const passwordUsuario = String.fromEnvironment(
+    'E2E_PASSWORD_USUARIO',
+    defaultValue: defaultPassword,
+  );
 
   setUpAll(() {
     if (runLiveE2e) {
@@ -58,7 +73,7 @@ void main() {
       // 1. USUARIO inicia sesión y crea una incidencia real
       final loginUsuarioOk = await container
           .read(authControllerProvider.notifier)
-          .login(email: 'usuario1@incidencias.dev', password: password);
+          .login(email: 'usuario1@incidencias.dev', password: passwordUsuario);
       expect(loginUsuarioOk, isTrue);
       expect(
         container.read(authControllerProvider).usuario?.rol,
@@ -85,7 +100,10 @@ void main() {
       // 2. SUPERVISOR inicia sesión, consulta estadísticas, técnicos y asigna a tecnico1
       final loginSupOk = await container
           .read(authControllerProvider.notifier)
-          .login(email: 'supervisor@incidencias.dev', password: password);
+          .login(
+            email: 'supervisor@incidencias.dev',
+            password: passwordSupervisor,
+          );
       expect(loginSupOk, isTrue);
       expect(
         container.read(authControllerProvider).usuario?.rol,
@@ -111,7 +129,7 @@ void main() {
       // 3. TECNICO atiende, registra diagnóstico, comenta y resuelve
       final loginTecOk = await container
           .read(authControllerProvider.notifier)
-          .login(email: 'tecnico1@incidencias.dev', password: password);
+          .login(email: 'tecnico1@incidencias.dev', password: passwordTecnico);
       expect(loginTecOk, isTrue);
       expect(
         container.read(authControllerProvider).usuario?.rol,
@@ -159,9 +177,10 @@ void main() {
       await container.read(authControllerProvider.notifier).logout();
 
       // 4. SUPERVISOR ejecuta borrado lógico (limpieza del ticket de prueba) y confirma 404 posterior
-      await container
-          .read(authControllerProvider.notifier)
-          .login(email: 'supervisor@incidencias.dev', password: password);
+      await container.read(authControllerProvider.notifier).login(
+            email: 'supervisor@incidencias.dev',
+            password: passwordSupervisor,
+          );
       await container
           .read(incidenciaActionsProvider)
           .eliminarIncidencia(creada.id);

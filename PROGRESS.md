@@ -25,8 +25,10 @@
   - [x] `backend/Dockerfile` multi-stage, `backend/railway.json` y `docker-compose.yml` verificados en vivo (`incidencias-db` healthy + `incidencias-api` healthy en `:3000`).
   - [x] Despliegue público HTTPS operativo en Railway (`https://api-production-4da70be6.up.railway.app`) con PostgreSQL gestionado, migraciones y seeders automáticos verificados en `/api/v1/health` y `/api/v1/incidencias/estadisticas`.
   - [x] Aplicación Flutter (`mobile/lib/core/config/app_config.dart`), colección Postman y `README.md` conectados por defecto a `https://api-production-4da70be6.up.railway.app/api/v1`.
-- [x] **Fase 5 — Entrega**
-  - [x] APK release compilado apuntando a Railway HTTPS (`mobile/build/app/outputs/flutter-apk/app-release.apk`).
-  - [x] Colección Postman completa (`postman/incidencias-api.postman_collection.json`).
-  - [x] `README.md` profesional y guía de defensa técnica (`docs/DEFENSA_TECNICA.md`).
-  - [x] Repositorio público publicado en GitHub (`https://github.com/Mijangos-Max/sistema-gestion-incidencias-tecnicas`) con Release `v1.0.0` y APK adjunto.
+- [x] **Fase 5 — Entrega y Cierre de Seguridad**
+  - [x] APK release `v1.0.0` (`48.0 MB`, `SHA-256: 651ddfc6...`) verificado sin recompilación innecesaria tras pruebas manuales exitosas en dispositivo Android físico con datos móviles (`docs/PRUEBAS_MANUALES.md`).
+  - [x] Restablecimiento transaccional de las 5 incidencias originales de demostración en Railway con un despliegue único `RESTORE_DEMO_DATA=true` (`total: 5`, `ABIERTA: 3`, `EN_PROCESO: 1`, `RESUELTA: 1`, `sinAsignar: 2`), previo respaldo de la bitácora existente.
+  - [x] Rotación de contraseñas por rol en producción (`SEED_PASSWORD_SUPERVISOR`, `SEED_PASSWORD_TECNICO`, `SEED_PASSWORD_USUARIO`) e invalidación de sesiones previas mediante renovación de `JWT_SECRET`. Verificado: contraseña anterior `401` y nuevas `200` en las 5 cuentas. Variables temporales (`SYNC_DEMO_PASSWORDS`, `RESTORE_DEMO_DATA`) y la `SEED_PASSWORD` común eliminadas de Railway.
+  - [x] Contraseña anterior retirada de documentación, colección Postman, pruebas y notas del Release `v1.0.0`. Permanece en el historial de Git, pero ya está revocada en producción.
+  - [x] Repositorio confirmado en visibilidad `PRIVATE`. `JWT_SECRET` y credenciales de PostgreSQL de producción nunca se versionaron.
+  - [ ] Otorgar acceso al repositorio al equipo evaluador de NextGen Systems y enviar la entrega (credenciales por canal privado).

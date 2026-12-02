@@ -8,7 +8,7 @@ Solución **Full Stack Móvil (End-to-End)** desarrollada con **Flutter 3 (Mater
 
 | Recurso | Ubicación / URL |
 |---|---|
-| **Repositorio en GitHub** | https://github.com/Mijangos-Max/sistema-gestion-incidencias-tecnicas |
+| **Repositorio en GitHub (Privado)** | https://github.com/Mijangos-Max/sistema-gestion-incidencias-tecnicas |
 | **API Pública en Railway (HTTPS)** | https://api-production-4da70be6.up.railway.app/api/v1 |
 | **Health Check Público** | https://api-production-4da70be6.up.railway.app/api/v1/health |
 | **APK Android Release (`v1.0.0`)** | https://github.com/Mijangos-Max/sistema-gestion-incidencias-tecnicas/releases/tag/v1.0.0 (`mobile/build/app/outputs/flutter-apk/app-release.apk`) |
@@ -16,21 +16,26 @@ Solución **Full Stack Móvil (End-to-End)** desarrollada con **Flutter 3 (Mater
 | **Contrato REST detallado** | [`docs/API.md`](./docs/API.md) |
 | **Arquitectura y Modelo Relacional** | [`docs/ARQUITECTURA.md`](./docs/ARQUITECTURA.md) |
 | **Matriz de Cumplimiento Oficial** | [`docs/MATRIZ_CUMPLIMIENTO.md`](./docs/MATRIZ_CUMPLIMIENTO.md) |
+| **Pruebas Manuales en Dispositivo Físico** | [`docs/PRUEBAS_MANUALES.md`](./docs/PRUEBAS_MANUALES.md) |
 | **Guía de Defensa Técnica** | [`docs/DEFENSA_TECNICA.md`](./docs/DEFENSA_TECNICA.md) |
 
 ---
 
 ## Credenciales de Prueba (Seeders Automáticos)
 
-El seeder (`backend/prisma/seed.ts`) es **100% idempotente** y precarga automáticamente estos usuarios junto con 5 incidencias de ejemplo y su bitácora histórica:
+El seeder (`backend/prisma/seed.ts`) es **100% idempotente** y precarga automáticamente estos usuarios junto con 5 incidencias de ejemplo y su bitácora histórica.
+
+> **Seguridad de credenciales**:
+> - **Producción (Railway)**: cada rol utiliza una contraseña independiente configurada como secreto de entorno (`SEED_PASSWORD_SUPERVISOR`, `SEED_PASSWORD_TECNICO`, `SEED_PASSWORD_USUARIO`) y entregada **por canal privado** al equipo evaluador. Ninguna clave de producción se almacena en el repositorio.
+> - **Desarrollo local (Docker / `.env`)**: utiliza el valor definido en `SEED_PASSWORD` dentro de `backend/.env` o `docker-compose.yml` (por defecto local: `LocalDev_Incidencias_2026!`).
 
 | Perfil (Rol) | Nombre | Correo Electrónico | Contraseña | Alcance Principal |
 |---|---|---|---|---|
-| **SUPERVISOR** | Sofía Supervisora | `supervisor@incidencias.dev` | `Password123!` | Tablero global, métricas, asignación/transferencia de técnicos y borrado lógico (`deleted_at`). |
-| **TECNICO** | Tomás Técnico | `tecnico1@incidencias.dev` | `Password123!` | Bandeja de incidencias asignadas, cambio de estado (`ABIERTA → EN_PROCESO → RESUELTA`) y diagnósticos. |
-| **TECNICO** | Teresa Técnica | `tecnico2@incidencias.dev` | `Password123!` | Bandeja de incidencias asignadas (útil para verificar aislamiento entre técnicos y transferencias). |
-| **USUARIO** | Ana Usuaria | `usuario1@incidencias.dev` | `Password123!` | Creación de tickets, consulta exclusiva de reportes propios y registro de notas/comentarios. |
-| **USUARIO** | Luis Usuario | `usuario2@incidencias.dev` | `Password123!` | Reportes propios (útil para verificar aislamiento entre usuarios). |
+| **SUPERVISOR** | Sofía Supervisora | `supervisor@incidencias.dev` | *(Entrega privada / `SEED_PASSWORD` en local)* | Tablero global, métricas, asignación/transferencia de técnicos y borrado lógico (`deleted_at`). |
+| **TECNICO** | Tomás Técnico | `tecnico1@incidencias.dev` | *(Entrega privada / `SEED_PASSWORD` en local)* | Bandeja de incidencias asignadas, cambio de estado (`ABIERTA → EN_PROCESO → RESUELTA`) y diagnósticos. |
+| **TECNICO** | Teresa Técnica | `tecnico2@incidencias.dev` | *(Entrega privada / `SEED_PASSWORD` en local)* | Bandeja de incidencias asignadas (útil para verificar aislamiento entre técnicos y transferencias). |
+| **USUARIO** | Ana Usuaria | `usuario1@incidencias.dev` | *(Entrega privada / `SEED_PASSWORD` en local)* | Creación de tickets, consulta exclusiva de reportes propios y registro de notas/comentarios. |
+| **USUARIO** | Luis Usuario | `usuario2@incidencias.dev` | *(Entrega privada / `SEED_PASSWORD` en local)* | Reportes propios (útil para verificar aislamiento entre usuarios). |
 
 ---
 
@@ -120,7 +125,7 @@ docker-compose down
    TEST_DATABASE_URL=postgresql://postgres:tu_password@localhost:5432/incidencias_test?schema=public
    JWT_SECRET=genera-un-secreto-seguro-de-minimo-32-caracteres
    JWT_EXPIRES_IN=8h
-   SEED_PASSWORD=Password123!
+   SEED_PASSWORD=LocalDev_Incidencias_2026!
    ```
 
 2. Aplicar migraciones SQL y ejecutar seeders iniciales:
@@ -210,5 +215,10 @@ flutter test
    - `PORT`: `3000`
    - `JWT_SECRET`: *(cadena aleatoria criptográfica de >= 48 caracteres)*
    - `JWT_EXPIRES_IN`: `8h`
-   - `SEED_PASSWORD`: `Password123!`
+   - `SEED_PASSWORD_SUPERVISOR`: *(secreto independiente para el rol SUPERVISOR)*
+   - `SEED_PASSWORD_TECNICO`: *(secreto independiente para el rol TECNICO)*
+   - `SEED_PASSWORD_USUARIO`: *(secreto independiente para el rol USUARIO)*
+   - Opcionales y **temporales** (solo durante un despliegue de rotación; eliminarlas y redesplegar después):
+     - `SYNC_DEMO_PASSWORDS=true`: sincroniza los hashes bcrypt de las cuentas demo con los secretos actuales.
+     - `RESTORE_DEMO_DATA=true`: restablece las 5 incidencias canónicas de demostración y su bitácora.
 4. Generar dominio público HTTPS en **Settings → Networking → Generate Domain** y verificar `https://<dominio>.up.railway.app/api/v1/health`. En cada despliegue se aplican automáticamente las migraciones (`prisma migrate deploy`) y los seeders idempotentes.

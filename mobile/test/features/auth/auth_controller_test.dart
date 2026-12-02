@@ -106,7 +106,7 @@ void main() {
         when(
           () => mockAuthRepository.login(
             email: 'usuario1@incidencias.dev',
-            password: 'Password123!',
+            password: 'ClaveMockTest_1!',
           ),
         ).thenAnswer(
           (_) async => const LoginSession(
@@ -130,7 +130,7 @@ void main() {
         final result =
             await container.read(authControllerProvider.notifier).login(
                   email: 'usuario1@incidencias.dev',
-                  password: 'Password123!',
+                  password: 'ClaveMockTest_1!',
                 );
 
         expect(result, isTrue);

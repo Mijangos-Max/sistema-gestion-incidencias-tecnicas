@@ -99,7 +99,7 @@ Transiciones de estado permitidas (solo el técnico asignado): `ABIERTA → EN_P
 Si la base de datos no responde: `503` con `"status": "error", "database": "down"`.
 
 ### POST /auth/login
-Body: `{ "email": "usuario1@incidencias.dev", "password": "Password123!" }`
+Body: `{ "email": "usuario1@incidencias.dev", "password": "<contraseña_del_usuario>" }`
 - 200 → `{ "data": { "token": "<jwt>", "usuario": Usuario } }`
 - 401 → credenciales inválidas (mismo mensaje para email inexistente o contraseña incorrecta).
 

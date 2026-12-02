@@ -14,5 +14,5 @@ export function loadTestEnv(): void {
     process.env.TEST_DATABASE_URL ?? 'postgresql://incidencias:incidencias@localhost:5432/incidencias_test?schema=public';
   process.env.JWT_SECRET ??= 'secreto-exclusivo-para-pruebas-automatizadas-0123456789';
   process.env.BCRYPT_SALT_ROUNDS ??= '4';
-  process.env.SEED_PASSWORD = 'Password123!';
+  process.env.SEED_PASSWORD = 'LocalDev_Incidencias_2026!';
 }

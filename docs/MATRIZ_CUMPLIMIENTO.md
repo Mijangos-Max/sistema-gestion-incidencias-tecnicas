@@ -56,8 +56,8 @@ Fuente oficial: `prueba-tecnica-fullstack-movil.pdf` — *Evaluación Técnica |
 | QA-03 | Backend adicional: aislamiento de datos, máquina de estados, soft-delete y bitácora | `backend/tests/incidencias.test.ts` (13/13 aprobados en PostgreSQL real) | Cumplido |
 | QA-04 | Frontend: test unitario Riverpod (`Cargando → Éxito / Error`) | `mobile/test/features/auth/auth_controller_test.dart`, `incidencias_list_notifier_test.dart` | Cumplido |
 | QA-05 | Frontend: test de Widget para guard reactivo de rutas y validación de formularios | `mobile/test/core/router/app_router_guard_test.dart` + `live_api_e2e_test.dart` (E2E real) | Cumplido |
-| EN-01 | Repositorio Git estructurado sin secretos expuestos | https://github.com/Mijangos-Max/sistema-gestion-incidencias-tecnicas | Cumplido |
+| EN-01 | Repositorio Git estructurado sin secretos expuestos | https://github.com/Mijangos-Max/sistema-gestion-incidencias-tecnicas (`PRIVATE`) | Cumplido |
 | EN-02 | URL pública HTTPS en Railway con `/api/v1/health` operativo | https://api-production-4da70be6.up.railway.app/api/v1/health (`{"status":"ok","database":"up"}`) | Cumplido |
-| EN-03 | Código fuente Flutter compilable + APK generado | `mobile/` + `mobile/build/app/outputs/flutter-apk/app-release.apk` (48.0 MB) | Cumplido |
-| EN-04 | Colección Postman JSON exportada con todos los endpoints mapeados | `postman/incidencias-api.postman_collection.json` | Cumplido |
-| EN-05 | `README.md` profesional (con/sin Docker, credenciales seeders, URL Railway) y guía de entrevista | `README.md`, `docs/DEFENSA_TECNICA.md` | Cumplido |
+| EN-03 | Código fuente Flutter compilable + APK generado y probado en físico | `mobile/` + Release `v1.0.0` (`app-release.apk`, 48.0 MB) + `docs/PRUEBAS_MANUALES.md` | Cumplido |
+| EN-04 | Colección Postman JSON exportada con todos los endpoints mapeados | `postman/incidencias-api.postman_collection.json` (variables parametrizadas sin secretos) | Cumplido |
+| EN-05 | `README.md` profesional (con/sin Docker, cuentas seeders, URL Railway) y guía de entrevista | `README.md`, `docs/DEFENSA_TECNICA.md`, `docs/PRUEBAS_MANUALES.md` | Cumplido |

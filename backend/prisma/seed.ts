@@ -1,15 +1,35 @@
 /**
- * Seeder idempotente: puede ejecutarse en cada despliegue sin duplicar datos.
- * - Usuarios: upsert por email (no sobrescribe contraseñas existentes).
- * - Incidencias de ejemplo: IDs fijos; solo se crean si no existen, junto con su bitácora.
+ * Seeder idempotente y seguro para desarrollo, pruebas y producción:
+ * - Soporta contraseñas independientes por rol (SEED_PASSWORD_SUPERVISOR, SEED_PASSWORD_TECNICO, SEED_PASSWORD_USUARIO)
+ *   o una variable común SEED_PASSWORD. En producción exige configuración explícita por entorno.
+ * - SYNC_DEMO_PASSWORDS=true sincroniza los hashes bcrypt de las cuentas de demostración al rotar claves.
+ * - RESTORE_DEMO_DATA=true restablece de forma transaccional y no destructiva únicamente las 5 incidencias
+ *   canónicas de demostración (IDs fijos) sin borrar tablas ni alterar registros ajenos.
  */
 import { AccionLog, EstadoIncidencia, PrismaClient, Prioridad, Rol } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 
 const prisma = new PrismaClient();
 
-const SEED_PASSWORD = process.env.SEED_PASSWORD ?? 'Password123!';
+const IS_PROD = process.env.NODE_ENV === 'production';
+const LOCAL_FALLBACK = 'LocalDev_Incidencias_2026!';
 const SALT_ROUNDS = Number(process.env.BCRYPT_SALT_ROUNDS ?? 10);
+const SYNC_DEMO_PASSWORDS = process.env.SYNC_DEMO_PASSWORDS === 'true';
+const RESTORE_DEMO_DATA = process.env.RESTORE_DEMO_DATA === 'true';
+
+function resolvePasswordForRole(rol: Rol): string {
+  const byRole: Record<Rol, string | undefined> = {
+    [Rol.SUPERVISOR]: process.env.SEED_PASSWORD_SUPERVISOR ?? process.env.SEED_PASSWORD,
+    [Rol.TECNICO]: process.env.SEED_PASSWORD_TECNICO ?? process.env.SEED_PASSWORD,
+    [Rol.USUARIO]: process.env.SEED_PASSWORD_USUARIO ?? process.env.SEED_PASSWORD,
+  };
+  const candidate = byRole[rol]?.trim();
+  if (candidate && candidate.length >= 8) return candidate;
+  if (IS_PROD) {
+    throw new Error(`Falta configurar SEED_PASSWORD_${rol} o SEED_PASSWORD (>= 8 caracteres) en producción.`);
+  }
+  return LOCAL_FALLBACK;
+}
 
 const USUARIOS = [
   { key: 'supervisor', nombre: 'Sofía Supervisora', email: 'supervisor@incidencias.dev', rol: Rol.SUPERVISOR },
@@ -129,57 +149,92 @@ const INCIDENCIAS: SeedIncidencia[] = [
 ];
 
 async function main(): Promise<void> {
-  const passwordHash = await bcrypt.hash(SEED_PASSWORD, SALT_ROUNDS);
+  const hashPorRol: Record<Rol, string> = {
+    [Rol.SUPERVISOR]: await bcrypt.hash(resolvePasswordForRole(Rol.SUPERVISOR), SALT_ROUNDS),
+    [Rol.TECNICO]: await bcrypt.hash(resolvePasswordForRole(Rol.TECNICO), SALT_ROUNDS),
+    [Rol.USUARIO]: await bcrypt.hash(resolvePasswordForRole(Rol.USUARIO), SALT_ROUNDS),
+  };
+
   const ids = {} as Record<UserKey, string>;
 
   for (const u of USUARIOS) {
+    const passwordHash = hashPorRol[u.rol];
     const usuario = await prisma.usuario.upsert({
       where: { email: u.email },
-      update: { nombre: u.nombre, rol: u.rol, deletedAt: null },
+      update: {
+        nombre: u.nombre,
+        rol: u.rol,
+        deletedAt: null,
+        ...(SYNC_DEMO_PASSWORDS ? { passwordHash } : {}),
+      },
       create: { nombre: u.nombre, email: u.email, rol: u.rol, passwordHash },
     });
     ids[u.key] = usuario.id;
   }
 
   let creadas = 0;
+  let restauradas = 0;
+
   for (const inc of INCIDENCIAS) {
     const existe = await prisma.incidencia.findUnique({ where: { id: inc.id }, select: { id: true } });
-    if (existe) continue;
+    if (existe && !RESTORE_DEMO_DATA) continue;
 
     // Marcas de tiempo escalonadas para que la bitácora tenga un orden cronológico realista.
     const inicio = Date.now() - inc.logs.length * 60 * 60 * 1000;
+    const logsData = inc.logs.map((log, i) => ({
+      incidenciaId: inc.id,
+      usuarioId: ids[log.por],
+      accion: log.accion,
+      descripcion: log.descripcion,
+      estadoAnterior: log.estadoAnterior ?? null,
+      estadoNuevo: log.estadoNuevo ?? null,
+      createdAt: new Date(inicio + i * 60 * 60 * 1000),
+    }));
 
-    await prisma.$transaction(async (tx) => {
-      await tx.incidencia.create({
-        data: {
-          id: inc.id,
-          titulo: inc.titulo,
-          descripcion: inc.descripcion,
-          prioridad: inc.prioridad,
-          estado: inc.estado,
-          diagnostico: inc.diagnostico ?? null,
-          creadoPorId: ids[inc.creadoPor],
-          tecnicoAsignadoId: inc.tecnico ? ids[inc.tecnico] : null,
-          createdAt: new Date(inicio),
-        },
+    if (!existe) {
+      await prisma.$transaction(async (tx) => {
+        await tx.incidencia.create({
+          data: {
+            id: inc.id,
+            titulo: inc.titulo,
+            descripcion: inc.descripcion,
+            prioridad: inc.prioridad,
+            estado: inc.estado,
+            diagnostico: inc.diagnostico ?? null,
+            creadoPorId: ids[inc.creadoPor],
+            tecnicoAsignadoId: inc.tecnico ? ids[inc.tecnico] : null,
+            createdAt: new Date(inicio),
+          },
+        });
+        await tx.incidenciaLog.createMany({ data: logsData });
       });
-      await tx.incidenciaLog.createMany({
-        data: inc.logs.map((log, i) => ({
-          incidenciaId: inc.id,
-          usuarioId: ids[log.por],
-          accion: log.accion,
-          descripcion: log.descripcion,
-          estadoAnterior: log.estadoAnterior ?? null,
-          estadoNuevo: log.estadoNuevo ?? null,
-          createdAt: new Date(inicio + i * 60 * 60 * 1000),
-        })),
+      creadas++;
+    } else {
+      await prisma.$transaction(async (tx) => {
+        await tx.incidencia.update({
+          where: { id: inc.id },
+          data: {
+            titulo: inc.titulo,
+            descripcion: inc.descripcion,
+            prioridad: inc.prioridad,
+            estado: inc.estado,
+            diagnostico: inc.diagnostico ?? null,
+            creadoPorId: ids[inc.creadoPor],
+            tecnicoAsignadoId: inc.tecnico ? ids[inc.tecnico] : null,
+            deletedAt: null,
+          },
+        });
+        await tx.incidenciaLog.deleteMany({ where: { incidenciaId: inc.id } });
+        await tx.incidenciaLog.createMany({ data: logsData });
       });
-    });
-    creadas++;
+      restauradas++;
+    }
   }
 
   // eslint-disable-next-line no-console
-  console.log(`Seed completado: ${USUARIOS.length} usuarios asegurados, ${creadas} incidencias nuevas.`);
+  console.log(
+    `Seed completado: ${USUARIOS.length} usuarios asegurados${SYNC_DEMO_PASSWORDS ? ' (claves sincronizadas)' : ''}, ${creadas} incidencias nuevas, ${restauradas} incidencias demo restauradas.`,
+  );
 }
 
 main()

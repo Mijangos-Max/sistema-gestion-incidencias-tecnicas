@@ -24,6 +24,9 @@ key.properties
 *.crt
 *credentials*.json
 secrets.*
+CREDENCIALES_*
+*PRIVAD*.txt
+*PRIVAD*.md
 
 # Logs / SO / IDE
 *.log

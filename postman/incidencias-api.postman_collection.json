@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "9f8c7b6a-5d4e-4c3b-8a2f-1e0d9c8b7a6f",
     "name": "Sistema de Gestión de Incidencias Técnicas — API v1",
-    "description": "Colección completa de endpoints REST (/api/v1) para evaluar los flujos de Autenticación JWT, RBAC (USUARIO, TECNICO, SUPERVISOR), aislamiento de datos, máquina de estados, borrado lógico y bitácora de auditoría.\n\nInstrucciones rápidas:\n1. Ejecuta los 3 logins de la carpeta '02 - Autenticación' para poblar automáticamente `tokenUsuario`, `tokenTecnico` y `tokenSupervisor`.\n2. Cambia la variable de colección `baseUrl` entre el entorno local (`http://localhost:3000/api/v1`) y producción en Railway (`{{railwayUrl}}`).",
+    "description": "Colección completa de endpoints REST (/api/v1) para evaluar los flujos de Autenticación JWT, RBAC (USUARIO, TECNICO, SUPERVISOR), aislamiento de datos, máquina de estados, borrado lógico y bitácora de auditoría.\n\nInstrucciones rápidas:\n1. Configura en las variables de colección `passwordUsuario`, `passwordTecnico` y `passwordSupervisor` las credenciales entregadas por canal privado (o `LocalDev_Incidencias_2026!` si apuntas al entorno Docker local).\n2. Ejecuta los 3 logins de la carpeta '02 - Autenticación' para poblar automáticamente `tokenUsuario`, `tokenTecnico` y `tokenSupervisor`.\n3. Cambia `baseUrl` entre producción en Railway (`{{railwayUrl}}`) y el entorno local (`{{localUrl}}`).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -19,6 +19,21 @@
     {
       "key": "localUrl",
       "value": "http://localhost:3000/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "passwordUsuario",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "passwordTecnico",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "passwordSupervisor",
+      "value": "",
       "type": "string"
     },
     {
@@ -107,7 +122,7 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"usuario1@incidencias.dev\",\n  \"password\": \"Password123!\"\n}"
+              "raw": "{\n  \"email\": \"usuario1@incidencias.dev\",\n  \"password\": \"{{passwordUsuario}}\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/auth/login",
@@ -140,7 +155,7 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"tecnico1@incidencias.dev\",\n  \"password\": \"Password123!\"\n}"
+              "raw": "{\n  \"email\": \"tecnico1@incidencias.dev\",\n  \"password\": \"{{passwordTecnico}}\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/auth/login",
@@ -172,7 +187,7 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"supervisor@incidencias.dev\",\n  \"password\": \"Password123!\"\n}"
+              "raw": "{\n  \"email\": \"supervisor@incidencias.dev\",\n  \"password\": \"{{passwordSupervisor}}\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/auth/login",

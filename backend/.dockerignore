@@ -8,6 +8,7 @@ coverage
 *.pem
 *.key
 *credentials*.json
+CREDENCIALES_*
 tests
 *.log
 .vscode

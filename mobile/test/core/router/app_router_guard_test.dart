@@ -146,7 +146,7 @@ void main() {
         );
         await tester.enterText(
           find.byKey(const Key('login_password_field')),
-          'Password123!',
+          'ClaveMockTest_1!',
         );
         await tester.tap(find.byKey(const Key('login_submit_button')));
         await tester.pumpAndSettle();
@@ -210,7 +210,7 @@ void main() {
         when(
           () => mockAuthRepository.login(
             email: 'supervisor@incidencias.dev',
-            password: 'Password123!',
+            password: 'ClaveMockTest_1!',
           ),
         ).thenAnswer(
           (_) async => const LoginSession(
@@ -223,7 +223,7 @@ void main() {
 
         await container.read(authControllerProvider.notifier).login(
               email: 'supervisor@incidencias.dev',
-              password: 'Password123!',
+              password: 'ClaveMockTest_1!',
             );
         await tester.pumpAndSettle();
 

@@ -53,12 +53,17 @@ Documento de apoyo para explicar y justificar cada decisión arquitectónica, de
 
 ---
 
-### 2.3 DevOps, Docker y Railway
+### 2.3 DevOps, Docker, Railway y Gestión de Secretos
 
 1. **¿Cómo lograste que `docker-compose up --build` y Railway funcionen sin pasos manuales?**
    - El `Dockerfile` usa dos etapas sobre `node:22-bookworm-slim`: compila TypeScript y genera el cliente Prisma en `build`, poda dependencias de desarrollo, copia artefactos a `runtime` bajo el usuario sin privilegios `node`, y en el arranque ejecuta:
      `npx prisma migrate deploy && node dist/prisma/seed.js && exec node dist/src/server.js`
    - `prisma migrate deploy` aplica únicamente migraciones pendientes de forma segura para producción, el seeder usa `upsert` e IDs determinísticos (100% idempotente), y `exec` deja a Node como `PID 1` para capturar `SIGTERM` y cerrar conexiones Prisma limpiamente.
+
+2. **¿Cómo manejaste la rotación de credenciales, invalidación de sesiones y pruebas en hardware real?**
+   - Las cuentas de demostración en producción usan secretos independientes por rol (`SEED_PASSWORD_SUPERVISOR`, `SEED_PASSWORD_TECNICO`, `SEED_PASSWORD_USUARIO`) inyectados exclusivamente como variables cifradas de Railway (nunca en código ni en notas de release).
+   - La rotación de `JWT_SECRET` invalida de forma inmediata todos los tokens emitidos previamente (`401`), forzando reautenticación limpia mediante el interceptor de `Dio` en Flutter sin requerir recompilar el APK.
+   - El APK release `v1.0.0` fue validado en un dispositivo Android físico conectado únicamente por red celular contra la API HTTPS en Railway (ver [`docs/PRUEBAS_MANUALES.md`](./PRUEBAS_MANUALES.md)).
 
 ---
 

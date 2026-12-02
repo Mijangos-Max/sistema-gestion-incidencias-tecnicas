@@ -3,7 +3,7 @@ import { createApp } from '../../src/app';
 
 export const app = createApp();
 
-export const PASSWORD = 'Password123!';
+export const PASSWORD = 'LocalDev_Incidencias_2026!';
 
 export const CUENTAS = {
   supervisor: 'supervisor@incidencias.dev',
